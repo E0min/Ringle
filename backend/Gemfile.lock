@@ -78,6 +78,7 @@ GEM
     base64 (0.3.0)
     benchmark (0.5.0)
     bigdecimal (4.0.1)
+    blueprinter (1.2.1)
     bootsnap (1.19.0)
       msgpack (~> 1.2)
     brakeman (7.1.1)
@@ -279,6 +280,7 @@ PLATFORMS
   x86_64-linux
 
 DEPENDENCIES
+  blueprinter (~> 1.2)
   bootsnap
   brakeman
   debug

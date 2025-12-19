@@ -45,3 +45,5 @@ end
 gem "rack-cors", "~> 3.0"
 
 gem "rspec-rails", "~> 8.0", :groups => [:development, :test]
+
+gem "blueprinter", "~> 1.2"

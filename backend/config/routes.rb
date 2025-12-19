@@ -1,4 +1,22 @@
 Rails.application.routes.draw do
+  namespace :api do
+    namespace :v1 do
+      # Public / User API
+      resources :membership_types, only: [:index]
+      
+      resources :memberships, only: [:create] do
+        collection do
+          get :my_membership_status
+        end
+      end
+
+      # Admin API
+      namespace :admin do
+        resources :user_memberships, only: [:create, :destroy]
+        resources :membership_types, only: [:create, :destroy]
+      end
+    end
+  end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
