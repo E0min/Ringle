@@ -141,7 +141,8 @@ erDiagram
 
 사용자가 실제로 구매하여 보유 중인 멤버십 인스턴스입니다.
 
-* **Core Logic:** `expires_at`은 생성 시점에 `duration_days`를 더해 계산하여 저장합니다.
+* **Core Logic (Expiry):** `expires_at`은 생성 시점에 `duration_days`를 더해 계산하여 저장합니다.
+* **Core Logic (Deduction):** 횟수제 차감 시, 유효한 기간제(무제한) 멤버십이 있다면 차감을 방어(Skip)해야 합니다.
 
 | Column | Type | Constraints | Description |
 | --- | --- | --- | --- |
@@ -173,8 +174,10 @@ AI와의 대화 방 단위입니다.
 | **id** | bigint | PK |  |
 | **conversation_id** | bigint | FK, Index | conversations.id 참조 |
 | **role** | string | Not Null | user, assistant |
-| **content** | text | Not Null | 텍스트 내용 |
-| **audio_url** | string | Nullable | 오디오 파일 경로 (S3 등) |
+| **content** | text | Not Null | 메시지 본문 (영어) |
+| **translation** | text | Nullable | [New] 한국어 번역 |
+| **suggestion** | text | Nullable | [New] 추천 답변 (AI의 제안) |
+| **audio_url** | string | Nullable | TTS 오디오 경로 (S3 등) |
 | **created_at** | datetime | Not Null |  |
 
 ---

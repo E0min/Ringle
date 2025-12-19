@@ -41,3 +41,7 @@ group :development, :test do
 end
 
 
+
+gem "rack-cors", "~> 3.0"
+
+gem "rspec-rails", "~> 8.0", :groups => [:development, :test]

@@ -48,20 +48,18 @@ Response (200 OK):
   "membership_types": [
     {
       "id": 1,
-      "name": "Basic 30일",
-      "price": "19900.0",
-      "duration_days": 30,
-      "is_count_based": false,
+      "name": "Basic (Study)",
       "permissions": ["study"]
     },
     {
       "id": 2,
-      "name": "One-Day Pass (1회권)",
-      "price": "5000.0",
-      "duration_days": 1,
-      "is_count_based": true,
-      "initial_count": 1,
+      "name": "Pro (Talk+Study)",
       "permissions": ["study", "talk"]
+    },
+    {
+      "id": 3,
+      "name": "Premium (All)",
+      "permissions": ["study", "talk", "analyze"]
     }
   ]
 }
@@ -126,7 +124,7 @@ AI와의 대화 세션을 관리합니다. Strict Separation 원칙에 따라, �
 
 새로운 대화방을 생성합니다.
 
-Policy: 1. 'talk' 권한이 없으면 403 Forbidden을 반환합니다. 2. 횟수제(Count-based) 멤버십만 보유한 경우, 잔여 횟수를 1 차감합니다. 잔여 횟수가 없으면 403을 반환합니다. 3. 생성 직후 AI의 첫 인사 메시지(Greeting)가 자동으로 생성됩니다.
+Policy: 1. 'talk' 권한이 없으면 403 Forbidden을 반환합니다. 2. 횟수제(Count-based) 멤버십만 보유한 경우, 잔여 횟수를 1 차감합니다. (기간제 무제한 멤버십이 유효하다면 차감하지 않습니다.) 3. 생성 직후 AI의 첫 인사 메시지(Greeting)가 자동으로 생성됩니다.
 
 Endpoint: POST /conversations
 
@@ -146,10 +144,12 @@ Response (201 Created):
     "created_at": "2024-05-21T12:00:00Z"
   },
   "initial_message": {
-    "id": 501,
+    "id": 502,
     "role": "assistant",
-    "content": "Hello! How can I help you practice English today?",
-    "audio_url": "[https://s3.bucket/audio/greeting_501.mp3](https://s3.bucket/audio/greeting_501.mp3)"
+    "content": "Sure! Would you like a latte or an americano?",
+    "translation": "물론이죠! 라떼와 아메리카노 중 무엇을 원하시나요?",
+    "suggestion": "I would like an iced americano, please.",
+    "audio_url": "https://s3.bucket/audio/response_502.mp3"
   }
 }
 
@@ -167,6 +167,7 @@ Error Response (403 Forbidden):
 유저의 발화를 서버로 전송하고, AI의 응답을 받습니다.
 
 Endpoint: POST /conversations/:id/messages
+Policy: 멤버십 만료 오차를 허용하기 위해, 현재 멤버십 상태가 아닌 '대화 세션의 유효성(생성 후 N시간 이내)'을 기준으로 권한을 확인합니다.
 
 Request Body:
 
@@ -248,6 +249,42 @@ Response (201 Created):
 {
   "message": "Membership assigned successfully."
 }
+
+
+4.2 멤버십 회수 (Revoke)
+
+Endpoint: DELETE /admin/user_memberships/:id
+
+Response (200 OK):
+
+{
+  "message": "Membership revoked (cancelled) successfully."
+}
+
+
+4.3 멤버십 상품 생성 (Admin)
+
+Endpoint: POST /admin/membership_types
+
+Request Body:
+
+{
+  "name": "Standard Plan",
+  "price": 30000,
+  "duration_days": 30,
+  "permissions": ["study", "talk"]
+}
+
+Response (201 Created):
+
+{
+  "membership_type": { "id": 4, "name": "Standard Plan", ... }
+}
+
+
+4.4 멤버십 상품 삭제 (Admin)
+
+Endpoint: DELETE /admin/membership_types/:id
 
 
 5. Error Codes

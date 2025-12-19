@@ -52,9 +52,11 @@ System Admin (관리자):
 
 (예시)
 
-Basic: 학습(O) + 30일
+Basic: 학습(Study)
+Pro: 학습(Study) + 대화(Talk)
+Premium: 학습(Study) + 대화(Talk) + 분석(Analyze)
 
-Premium: 학습(O), 대화(O), 분석(O) + 60일
+*Note: AI 음성 대화방 입장은 'Talk' 권한이 필수입니다.*
 
 만료 및 유효성 정책:
 
@@ -69,6 +71,7 @@ Premium: 학습(O), 대화(O), 분석(O) + 60일
 기간제가 아닌 '횟수제' 멤버십일 경우, 대화를 한 번 할때마다 1회씩 차감된다. 따라서 대화방 진입 이전에 잔여 횟수가 1회 이상이어야 한다.
 
 잔여 횟수가 0인 경우 대화방 진입은 거부된다.
+(단, '기간제(무제한)' 권한이 동시에 유효한 경우, 횟수를 차감하지 않고 우선 적용한다.)
 
 2.2 대화 도메인 (Conversation Domain)
 
@@ -115,6 +118,13 @@ Fail-safe: 외부 LLM API, STT API 장애 혹은 네트워크 오류 시, 앱이
 Tech Stack:
 
 Backend: Ruby on Rails (Strict Constraint)
+AI Model: Google Gemini 2.5 Flash (Required)
+
+Infrastructure:
+*   **Audio Storage:** Local Storage (Development) / S3 (Production - logic only)
+*   **LLM:** Google Gemini API
+*   **STT (Speech-to-Text):** **Web Speech API (Client-side)** (Target < 3s Latency)
+*   **TTS (Text-to-Speech):** ElevenLabs or OpenAI TTS (External API)
 
 Client: React + TypeScript
 
@@ -126,7 +136,8 @@ AI Collaboration: 모든 코드 작성 과정에서 AI 툴의 활용 흔적(Prom
 
 4.1 비즈니스 예외 (Business Exceptions)
 
-대화 중 멤버십 만료: 대화 세션 도중 멤버십 기간이 만료되더라도, 이미 시작된 해당 세션(Session)까지는 정상적으로 완료되도록 허용한다. (다음 진입부터 차단)
+대화 중 멤버십 만료: 대화 세션 도중 멤버십 기간이 만료되더라도, 이미 시작된 해당 세션(Session)까지는 정상적으로 완료되도록 허용한다.
+(구현: 메시지 전송 시에는 멤버십 재검증을 하지 않고, 대화 세션의 유효성만 판단한다.)
 
 권한 불일치: '학습' 권한만 있는 멤버십 사용자가 '대화' 메뉴 접근 시, 즉시 구매 페이지로 유도하거나 접근 불가 메시지를 표시한다.
 
